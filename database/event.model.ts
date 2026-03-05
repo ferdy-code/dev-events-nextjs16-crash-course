@@ -25,23 +25,23 @@ export interface IEvent extends Document {
 
 const eventSchema = new Schema<IEvent>(
   {
-    title:       { type: String, required: true, trim: true },
+    title: { type: String, required: true, trim: true },
     // slug is auto-generated in the pre-save hook; not set by the caller
-    slug:        { type: String, unique: true, index: true },
+    slug: { type: String, unique: true, index: true },
     description: { type: String, required: true, trim: true },
-    overview:    { type: String, required: true, trim: true },
-    image:       { type: String, required: true, trim: true },
-    venue:       { type: String, required: true, trim: true },
-    location:    { type: String, required: true, trim: true },
-    date:        { type: String, required: true },
-    time:        { type: String, required: true },
-    mode:        { type: String, required: true, trim: true },
-    audience:    { type: String, required: true, trim: true },
-    agenda:      { type: [String], required: true },
-    organizer:   { type: String, required: true, trim: true },
-    tags:        { type: [String], required: true },
+    overview: { type: String, required: true, trim: true },
+    image: { type: String, required: true, trim: true },
+    venue: { type: String, required: true, trim: true },
+    location: { type: String, required: true, trim: true },
+    date: { type: String, required: true },
+    time: { type: String, required: true },
+    mode: { type: String, required: true, trim: true },
+    audience: { type: String, required: true, trim: true },
+    agenda: { type: [String], required: true },
+    organizer: { type: String, required: true, trim: true },
+    tags: { type: [String], required: true },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 // ─── Pre-save Hook ────────────────────────────────────────────────────────────
@@ -55,8 +55,8 @@ eventSchema.pre("save", function (this: IEvent, next) {
       .toLowerCase()
       .trim()
       .replace(/[^a-z0-9\s-]/g, "") // strip special characters
-      .replace(/\s+/g, "-")          // collapse whitespace into hyphens
-      .replace(/-+/g, "-");          // collapse consecutive hyphens
+      .replace(/\s+/g, "-") // collapse whitespace into hyphens
+      .replace(/-+/g, "-"); // collapse consecutive hyphens
   }
 
   // ── Date normalization ───────────────────────────────────────────────────
@@ -66,7 +66,7 @@ eventSchema.pre("save", function (this: IEvent, next) {
     const parsed = new Date(this.date);
 
     if (isNaN(parsed.getTime())) {
-      return next(new Error(`Invalid date value: "${this.date}"`));
+      throw new Error(`Invalid date value: "${this.date}"`);
     }
 
     this.date = parsed.toISOString().split("T")[0];
@@ -79,7 +79,7 @@ eventSchema.pre("save", function (this: IEvent, next) {
     this.time = this.time.trim().replace(/\s+/g, " ");
   }
 
-  next();
+  // next();
 });
 
 // ─── Model ────────────────────────────────────────────────────────────────────
